@@ -10,7 +10,7 @@ rm -rf src/main/java/com/example
 mkdir -p src/main/java/com/krut0/krut0visuals/{module/modules,gui,config,util,mixin}
 mkdir -p src/main/resources
 
-cat > gradle.properties << 'EOF'
+cat > gradle.properties « 'EOF'
 org.gradle.jvmargs=-Xmx2G
 org.gradle.parallel=true
 minecraft_version=1.21.4
@@ -20,9 +20,62 @@ fabric_version=0.114.0+1.21.4
 mod_version=2.0.0
 maven_group=com.krut0
 archives_base_name=krut0visuals
+loom_version=1.7-SNAPSHOT
 EOF
 
-cat > src/main/resources/fabric.mod.json << 'EOF'
+cat > build.gradle « 'EOF'
+plugins {
+    id 'fabric-loom' version "${loom_version}"
+    id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+    archivesName = project.archives_base_name
+}
+
+repositories {
+    mavenCentral()
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${project.minecraft_version}"
+    mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
+    modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+}
+
+processResources {
+    inputs.property "version", project.version
+    filesMatching("fabric.mod.json") {
+        expand "version": project.version
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    it.options.encoding = "UTF-8"
+    it.options.release = 21
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_21
+    targetCompatibility = JavaVersion.VERSION_21
+}
+EOF
+
+cat > settings.gradle « 'EOF'
+pluginManagement {
+    repositories {
+        maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
+rootProject.name = 'krut0visuals'
+EOF
 {
   "schemaVersion": 1,
   "id": "krut0visuals",
