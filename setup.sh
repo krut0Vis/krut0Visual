@@ -28,7 +28,7 @@ fabric_version=0.114.0+1.21.4
 mod_version=2.0.0
 maven_group=com.krut0
 archives_base_name=krut0visuals
-loom_version=1.7-SNAPSHOT
+loom_version=1.11-SNAPSHOT
 EOF
 
 cat > build.gradle << 'EOF'
