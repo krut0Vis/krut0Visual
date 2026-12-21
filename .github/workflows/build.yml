@@ -26,8 +26,8 @@ jobs:
       - name: Build
         run: |
           cd krut0Visuals
-          chmod +x ./gradlew
-          ./gradlew build --no-daemon
+          gradle wrapper --gradle-version 8.10 || true
+          if [ -f ./gradlew ]; then chmod +x ./gradlew && ./gradlew build --no-daemon; else gradle build --no-daemon; fi
 
       - name: Upload JAR
         uses: actions/upload-artifact@v4
