@@ -3,14 +3,22 @@ set -e
 echo "=== krut0Visuals v2.0 ULTIMATE builder ==="
 
 rm -rf krut0Visuals
-git clone --depth 1 https://github.com/FabricMC/fabric-example-mod.git krut0Visuals
+mkdir -p krut0Visuals/src/main/java/com/krut0/krut0visuals/{module/modules,gui,config,util,mixin}
+mkdir -p krut0Visuals/src/main/resources
 cd krut0Visuals
 
-rm -rf src/main/java/com/example
-mkdir -p src/main/java/com/krut0/krut0visuals/{module/modules,gui,config,util,mixin}
-mkdir -p src/main/resources
+cat > settings.gradle << 'EOF'
+pluginManagement {
+    repositories {
+        maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+rootProject.name = 'krut0visuals'
+EOF
 
-cat > gradle.properties « 'EOF'
+cat > gradle.properties << 'EOF'
 org.gradle.jvmargs=-Xmx2G
 org.gradle.parallel=true
 minecraft_version=1.21.4
@@ -23,7 +31,7 @@ archives_base_name=krut0visuals
 loom_version=1.7-SNAPSHOT
 EOF
 
-cat > build.gradle « 'EOF'
+cat > build.gradle << 'EOF'
 plugins {
     id 'fabric-loom' version "${loom_version}"
     id 'maven-publish'
@@ -32,13 +40,8 @@ plugins {
 version = project.mod_version
 group = project.maven_group
 
-base {
-    archivesName = project.archives_base_name
-}
-
-repositories {
-    mavenCentral()
-}
+base { archivesName = project.archives_base_name }
+repositories { mavenCentral() }
 
 dependencies {
     minecraft "com.mojang:minecraft:${project.minecraft_version}"
@@ -49,9 +52,7 @@ dependencies {
 
 processResources {
     inputs.property "version", project.version
-    filesMatching("fabric.mod.json") {
-        expand "version": project.version
-    }
+    filesMatching("fabric.mod.json") { expand "version": project.version }
 }
 
 tasks.withType(JavaCompile).configureEach {
@@ -65,17 +66,7 @@ java {
 }
 EOF
 
-cat > settings.gradle « 'EOF'
-pluginManagement {
-    repositories {
-        maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
-        mavenCentral()
-        gradlePluginPortal()
-    }
-}
-
-rootProject.name = 'krut0visuals'
-EOF
+cat > src/main/resources/fabric.mod.json << 'EOF'
 {
   "schemaVersion": 1,
   "id": "krut0visuals",
@@ -461,7 +452,6 @@ public class HatRenderer {
 }
 EOF
 
-# ============ РњРћР”РЈР›Р ============
 cat > src/main/java/com/krut0/krut0visuals/module/modules/EspModule.java << 'EOF'
 package com.krut0.krut0visuals.module.modules;
 import com.krut0.krut0visuals.gui.*; import com.krut0.krut0visuals.module.*;
@@ -887,7 +877,6 @@ public class OptimizationModule extends Module {
 }
 EOF
 
-# ============ РњРРљРЎРРќР« ============
 cat > src/main/java/com/krut0/krut0visuals/mixin/GameRendererMixin.java << 'EOF'
 package com.krut0.krut0visuals.mixin;
 import com.krut0.krut0visuals.module.ModuleManager;
@@ -1015,4 +1004,4 @@ public class WorldRendererMixin {
 }
 EOF
 
-echo "=== Файлы созданы. Сброка через workflow ==="
+echo "=== Все файлы созданы. Сборка через workflow ==="
